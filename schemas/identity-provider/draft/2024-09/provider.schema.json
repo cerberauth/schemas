@@ -1,0 +1,929 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.cerberauth.com/identity-provider/draft/2024-09/provider.schema.json",
+  "title": "Identity Provider",
+  "description": "Schema for identity provider definitions in CerberAuth identity provider data.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "URI of the JSON Schema defining this document."
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name of the identity provider.",
+      "minLength": 1
+    },
+    "abstract": {
+      "$ref": "#/$defs/localizedText",
+      "description": "Brief summary or overview of the identity provider."
+    },
+    "identifier": {
+      "type": "string",
+      "description": "Unique machine-readable identifier (slug) of the identity provider.",
+      "pattern": "^[a-z0-9-]+$",
+      "minLength": 1
+    },
+    "aliases": {
+      "type": "array",
+      "description": "Former or alternate names of the product (e.g. \"Red Hat SSO\" for Keycloak, \"Azure AD B2C\" for Entra External ID).",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "type": {
+      "type": "string",
+      "description": "How the provider is delivered. \"platform\" is a standalone identity service or server (hosted or self-hosted) that applications integrate with over protocols such as OIDC or SAML. \"library\" is embedded in the host application's own codebase, runtime and database. Defaults to \"platform\" when omitted.",
+      "enum": ["platform", "library"]
+    },
+    "languages": {
+      "type": "array",
+      "description": "Programming languages or runtimes a library can be embedded in. Only meaningful when type is \"library\".",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "status": {
+      "type": "string",
+      "description": "Lifecycle status of the provider. \"active\" is maintained and sold. \"deprecated\" is still available but discouraged by its maintainer. \"end_of_life\" is discontinued or no longer maintained. \"acquired\" was bought and its product is being merged into the acquirer's offering. Defaults to \"active\" when omitted.",
+      "enum": ["active", "deprecated", "end_of_life", "acquired"]
+    },
+    "deploymentModels": {
+      "type": "array",
+      "description": "Ways the provider can be run. \"saas\" is vendor-hosted, \"self_hosted\" is run on infrastructure the customer operates, \"hybrid\" splits components between vendor and customer infrastructure, \"embedded\" runs inside the host application (libraries).",
+      "items": {
+        "type": "string",
+        "enum": ["saas", "self_hosted", "hybrid", "embedded"]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "targetAudience": {
+      "type": "array",
+      "description": "Audiences the provider is built for.",
+      "items": {
+        "type": "string",
+        "enum": ["b2c", "b2b", "workforce", "ciam", "developer"]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "tags": {
+      "type": "array",
+      "description": "Free-form lowercase search keywords. Capabilities that are already tracked as features are not repeated here.",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "icon": {
+      "type": "object",
+      "description": "Icon information for the identity provider.",
+      "properties": {
+        "contentUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL pointing to the icon/logo asset."
+        }
+      },
+      "required": ["contentUrl"],
+      "additionalProperties": false
+    },
+    "website": {
+      "$ref": "#/$defs/localizedUrl",
+      "description": "Official website URL of the provider."
+    },
+    "documentationUrl": {
+      "$ref": "#/$defs/localizedUrl",
+      "description": "Entry point of the product documentation."
+    },
+    "changelogUrl": {
+      "$ref": "#/$defs/localizedUrl",
+      "description": "Release notes or changelog."
+    },
+    "statusPageUrl": {
+      "$ref": "#/$defs/localizedUrl",
+      "description": "Public status page of the hosted offering."
+    },
+    "communityUrl": {
+      "$ref": "#/$defs/localizedUrl",
+      "description": "Community forum, chat server or discussion board."
+    },
+    "github": {
+      "type": "string",
+      "format": "uri",
+      "description": "GitHub repository URL of the provider."
+    },
+    "repositories": {
+      "type": "array",
+      "description": "Source repositories of the product. SDK repositories are listed in sdks instead of here unless they are the product itself.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Repository URL."
+          },
+          "platform": {
+            "type": "string",
+            "description": "Hosting platform of the repository.",
+            "enum": ["github", "gitlab", "codeberg", "bitbucket", "other"]
+          },
+          "role": {
+            "type": "string",
+            "description": "What the repository contains.",
+            "enum": ["core", "sdk", "infrastructure", "docs"]
+          },
+          "stars": {
+            "type": "integer",
+            "description": "Number of stars at statsUpdatedAt.",
+            "minimum": 0
+          },
+          "contributors": {
+            "type": "integer",
+            "description": "Number of contributors at statsUpdatedAt.",
+            "minimum": 0
+          },
+          "latestVersion": {
+            "type": "string",
+            "description": "Latest release tag at statsUpdatedAt.",
+            "minLength": 1
+          },
+          "lastRelease": {
+            "type": "string",
+            "format": "date",
+            "description": "Publication date of the latest release."
+          },
+          "statsUpdatedAt": {
+            "type": "string",
+            "format": "date",
+            "description": "Date stars, contributors, latestVersion and lastRelease were fetched. Refreshed by npm run stats."
+          }
+        },
+        "required": ["url", "platform", "role"],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "license": {
+      "type": "string",
+      "description": "SPDX license identifier or expression (e.g. Apache-2.0, MIT, AGPL-3.0-only). Use \"Proprietary\" for closed-source or commercial licenses that have no SPDX identifier.",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9.+-]+( (AND|OR|WITH) [A-Za-z0-9.+-]+)*$"
+    },
+    "licenseUrl": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL to the license text or the LICENSE file of the project."
+    },
+    "openSource": {
+      "type": "object",
+      "description": "Open-source status of the product itself, as opposed to its SDKs.",
+      "properties": {
+        "isOpenSource": {
+          "type": "boolean",
+          "description": "Whether the core product is released under an OSI-approved license."
+        },
+        "model": {
+          "type": "string",
+          "description": "\"fully_open\" has no paid-only features in the open-source code. \"open_core\" keeps some features in a paid edition. \"source_available\" publishes the code under a non-open-source license.",
+          "enum": ["fully_open", "open_core", "source_available"]
+        }
+      },
+      "required": ["isOpenSource"],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "isOpenSource": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": ["model"],
+            "properties": {
+              "model": {
+                "enum": ["fully_open", "open_core"]
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "governance": {
+      "type": "string",
+      "description": "Who steers the project. \"vendor_led\" is decided by the vendor that sells it, \"foundation\" is hosted by a neutral foundation, \"community\" is run by independent maintainers without a commercial owner.",
+      "enum": ["vendor_led", "foundation", "community"]
+    },
+    "nationality": {
+      "type": "string",
+      "description": "Country of origin or headquarters of the identity provider.",
+      "minLength": 1
+    },
+    "vendor": {
+      "type": "object",
+      "description": "Company that currently develops and sells the product (e.g. Red Hat for Keycloak, Twilio for Stytch).",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Company name.",
+          "minLength": 1
+        },
+        "url": {
+          "$ref": "#/$defs/localizedUrl",
+          "description": "Company website."
+        }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "foundedYear": {
+      "type": "integer",
+      "description": "Year the company that originally built the product was founded, or the year the project started when it predates the company.",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "headquarters": {
+      "type": "object",
+      "description": "Headquarters of the vendor. Omitted when sources disagree on it.",
+      "properties": {
+        "country": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-2 country code.",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "city": {
+          "type": "string",
+          "description": "City name.",
+          "minLength": 1
+        }
+      },
+      "required": ["country"],
+      "additionalProperties": false
+    },
+    "acquiredBy": {
+      "type": "object",
+      "description": "Company that acquired the company that originally built the product.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Acquirer name.",
+          "minLength": 1
+        },
+        "year": {
+          "type": "integer",
+          "description": "Year the acquisition was completed.",
+          "minimum": 1900,
+          "maximum": 2100
+        }
+      },
+      "required": ["name", "year"],
+      "additionalProperties": false
+    },
+    "pricing": {
+      "type": "object",
+      "description": "Pricing details and plan tiers for the identity provider.",
+      "properties": {
+        "hasFreeTier": {
+          "type": "boolean",
+          "description": "Indicates whether a free tier, free edition, or free trial is available."
+        },
+        "freeTierLimit": {
+          "$ref": "#/$defs/localizedText",
+          "description": "Details and limits associated with the free tier."
+        },
+        "freeTierMau": {
+          "type": "integer",
+          "description": "Monthly active users included for free in the hosted offering. Omitted when unlimited, not counted in MAU, or there is no free tier.",
+          "minimum": 0
+        },
+        "pricingModel": {
+          "type": "string",
+          "description": "Primary pricing model classification.",
+          "enum": ["mau", "freemium", "open-source", "pay-as-you-go", "per_user", "subscription", "usage", "custom"]
+        },
+        "pricingUrl": {
+          "$ref": "#/$defs/localizedUrl",
+          "description": "URL to the provider's official pricing page."
+        },
+        "hasEnterprisePlan": {
+          "type": "boolean",
+          "description": "Whether a dedicated enterprise plan or tier is listed."
+        },
+        "contactSalesRequired": {
+          "type": "boolean",
+          "description": "Whether at least one plan is only available by contacting sales."
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 currency code of the amounts in the plans (e.g. USD, EUR).",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "pricingLastVerified": {
+          "type": "string",
+          "format": "date",
+          "description": "Date (YYYY-MM-DD) on which the prices were last checked against the pricing page. Set it only when the pricing page was actually rechecked; lastVerified covers the rest of the file."
+        },
+        "trialDays": {
+          "type": "integer",
+          "description": "Length in days of the free trial of the paid plans. Omitted when there is no time-limited trial.",
+          "minimum": 1
+        },
+        "plans": {
+          "type": "array",
+          "description": "List of available pricing plans.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Name of the pricing plan. Referenced by the plans of features and add-ons, so it must be unique within the provider.",
+                "minLength": 1
+              },
+              "price": {
+                "$ref": "#/$defs/localizedText",
+                "description": "Human-readable price or pricing description of the plan, as displayed by the vendor."
+              },
+              "amount": {
+                "type": "number",
+                "description": "Machine-readable flat base fee of the plan in pricing.currency, charged every period. 0 for free plans and plans that only bill usage. Omitted when the price is custom (contact sales) or quote-only.",
+                "minimum": 0
+              },
+              "period": {
+                "type": "string",
+                "description": "Billing period the amount covers. Required when amount is greater than zero.",
+                "enum": ["month", "year", "one_time"]
+              },
+              "deployment": {
+                "type": "string",
+                "description": "How the plan is delivered. Open-source products that can be self-hosted or bought as a managed service list one plan per deployment, so a plan can be selected by deployment model.",
+                "enum": ["saas", "self_hosted", "hybrid", "embedded"]
+              },
+              "usage": {
+                "type": "object",
+                "description": "Usage-based billing of the plan: units included in the base fee and the rates charged beyond them. Used to estimate the cost of a given number of users.",
+                "properties": {
+                  "metric": {
+                    "type": "string",
+                    "description": "Billed unit. \"mau\" monthly active users, \"dau\" daily active users, \"user\" registered or licensed users, \"organization\" B2B organizations, \"connection\" enterprise SSO connections.",
+                    "enum": ["mau", "dau", "user", "organization", "connection"]
+                  },
+                  "included": {
+                    "type": "integer",
+                    "description": "Units covered by the base fee.",
+                    "minimum": 0
+                  },
+                  "min": {
+                    "type": "integer",
+                    "description": "Minimum billable units (seat or volume commitment).",
+                    "minimum": 1
+                  },
+                  "max": {
+                    "type": "integer",
+                    "description": "Hard limit of the plan. Above it the plan is no longer available and a higher plan or custom contract is needed.",
+                    "minimum": 1
+                  },
+                  "period": {
+                    "type": "string",
+                    "description": "Billing period of the rates. Defaults to the period of the plan, or month.",
+                    "enum": ["month", "year"]
+                  },
+                  "rates": {
+                    "$ref": "#/$defs/rates",
+                    "description": "Graduated rates applied to the units above included, in ascending order of upTo. Each rate bills the units between the previous upTo and its own."
+                  }
+                },
+                "required": ["metric"],
+                "additionalProperties": false
+              },
+              "limits": {
+                "type": "object",
+                "description": "Hard caps of the plan. A plan whose cap is below the requested usage is not a candidate.",
+                "properties": {
+                  "connections": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Enterprise SSO / directory connections."
+                  },
+                  "organizations": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "B2B organizations or tenants."
+                  },
+                  "applications": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Applications / clients."
+                  },
+                  "projects": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Projects or environments."
+                  },
+                  "events": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Events per month."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": ["name", "price"],
+            "additionalProperties": false,
+            "if": {
+              "required": ["amount"],
+              "properties": {
+                "amount": {
+                  "exclusiveMinimum": 0
+                }
+              }
+            },
+            "then": {
+              "required": ["period"]
+            }
+          }
+        }
+      },
+      "required": ["hasFreeTier", "pricingModel", "pricingUrl", "plans"],
+      "additionalProperties": false
+    },
+    "hosting": {
+      "type": "object",
+      "description": "Where and how the product can be hosted.",
+      "properties": {
+        "regions": {
+          "type": "array",
+          "description": "Data residency regions of the hosted offering. ISO 3166-1 alpha-2 country codes, or an area code: EU, APAC (Asia-Pacific), SAM (South America), MEA (Middle East and Africa).",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{2,4}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "selfHostRequirements": {
+          "type": "object",
+          "description": "What is needed to run the product on your own infrastructure.",
+          "properties": {
+            "runtime": {
+              "type": "string",
+              "description": "Language runtime or platform the product runs on (e.g. Go, Java 21+, .NET).",
+              "minLength": 1
+            },
+            "database": {
+              "type": "array",
+              "description": "Supported databases.",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "container": {
+              "type": "array",
+              "description": "Supported container and orchestration tooling (e.g. Docker, Helm, Kubernetes).",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "sla": {
+      "type": "object",
+      "description": "Contractual or published uptime commitment of the hosted offering.",
+      "properties": {
+        "uptimePercent": {
+          "type": "number",
+          "description": "Committed monthly uptime, in percent.",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "url": {
+          "$ref": "#/$defs/localizedUrl",
+          "description": "Page describing the SLA."
+        },
+        "scope": {
+          "$ref": "#/$defs/localizedText",
+          "description": "Plans or products the commitment applies to (e.g. \"Enterprise plan\")."
+        }
+      },
+      "required": ["uptimePercent", "url"],
+      "additionalProperties": false
+    },
+    "supportChannels": {
+      "type": "array",
+      "description": "Ways to get support. Only channels offered to at least one plan are listed. \"community\" covers public forums, discussions and Discord, \"slack\" is a dedicated Slack workspace or shared channel.",
+      "items": {
+        "type": "string",
+        "enum": ["email", "chat", "phone", "community", "slack"]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "userLimits": {
+      "type": "object",
+      "description": "Hard limits of the product. Omitted when there is none.",
+      "properties": {
+        "maxUsers": {
+          "type": "integer",
+          "description": "Maximum number of users per tenant or installation.",
+          "minimum": 1
+        },
+        "maxTenants": {
+          "type": "integer",
+          "description": "Maximum number of tenants, organizations or user pools.",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "migrationTools": {
+      "type": "array",
+      "description": "Guides or tools for importing users from another provider.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Name of the provider users are imported from.",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Guide or tool page."
+          }
+        },
+        "required": ["from", "url"],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "lastVerified": {
+      "type": "string",
+      "format": "date",
+      "description": "Date (YYYY-MM-DD) on which the data in this file was last checked against the provider."
+    },
+    "sdks": {
+      "type": "array",
+      "description": "Client, server and mobile SDKs the provider publishes for integrating with it.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "description": "Programming language of the SDK.",
+            "minLength": 1
+          },
+          "framework": {
+            "type": "string",
+            "description": "Framework or platform the SDK targets (e.g. React, Android, Spring Boot).",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL of the SDK repository or documentation."
+          },
+          "official": {
+            "type": "boolean",
+            "description": "Whether the SDK is maintained by the provider itself."
+          }
+        },
+        "required": ["language", "url", "official"],
+        "additionalProperties": false
+      }
+    },
+    "features": {
+      "type": "array",
+      "description": "List of Identity and Access Management (IAM) features supported by the provider.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "Unique identifier of the feature.",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "description": "Support status of the feature.",
+            "enum": ["supported", "not_supported", "partial", "deprecated", "planned", "unknown"]
+          },
+          "category": {
+            "type": "string",
+            "description": "Category identifier that this feature belongs to.",
+            "minLength": 1
+          },
+          "description": {
+            "$ref": "#/$defs/localizedText",
+            "description": "Implementation details, limitations, or notes about the feature support."
+          },
+          "links": {
+            "type": "array",
+            "description": "Documentation or reference URLs for the feature.",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "plans": {
+            "type": "array",
+            "description": "Names of the pricing plans that include the feature, all of them when it is on every plan. Empty when no plan includes it: the feature is not supported, planned or unknown, or only sold as an add-on. Plan names must exist in pricing.plans.",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "values": {
+            "type": "array",
+            "description": "Supported options, platforms, regions, or languages for this feature.",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "tier": {
+            "type": "string",
+            "description": "Provider-specific tier of the feature. Differs from the catalog tier in definitions/tiers.json.",
+            "enum": ["basic", "standard", "advanced", "enterprise"]
+          },
+          "sinceVersion": {
+            "type": "string",
+            "description": "Product version that introduced the feature.",
+            "minLength": 1
+          },
+          "betaStatus": {
+            "type": "string",
+            "description": "Release stage of the feature. Defaults to \"ga\" when omitted.",
+            "enum": ["ga", "beta", "preview", "experimental"]
+          },
+          "addOn": {
+            "$ref": "#/$defs/addOn"
+          }
+        },
+        "required": ["identifier", "status", "plans"],
+        "additionalProperties": false
+      }
+    },
+    "oidc": {
+      "type": "object",
+      "description": "OpenID Connect and OAuth 2.0 protocol specifications and capabilities.",
+      "properties": {
+        "features": {
+          "type": "array",
+          "description": "List of OIDC and OAuth features, grant types, endpoints, and profiles.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "identifier": {
+                "type": "string",
+                "description": "Unique identifier or URN of the OIDC feature or grant type.",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "description": "Support status of the OIDC feature.",
+                "enum": ["supported", "not_supported", "partial", "deprecated", "planned", "unknown"]
+              },
+              "description": {
+                "$ref": "#/$defs/localizedText",
+                "description": "Detailed description or implementation notes regarding OIDC support."
+              },
+              "links": {
+                "type": "array",
+                "description": "Documentation or RFC specification URLs for this OIDC feature.",
+                "items": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "tier": {
+                "type": "string",
+                "description": "Provider-specific tier of the feature. Differs from the catalog tier in definitions/tiers.json.",
+                "enum": ["basic", "standard", "advanced", "enterprise"]
+              },
+              "sinceVersion": {
+                "type": "string",
+                "description": "Product version that introduced the feature.",
+                "minLength": 1
+              },
+              "betaStatus": {
+                "type": "string",
+                "description": "Release stage of the feature. Defaults to \"ga\" when omitted.",
+                "enum": ["ga", "beta", "preview", "experimental"]
+              },
+              "values": {
+                "type": "array",
+                "description": "Supported options for this feature (e.g. signing algorithms).",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "addOn": {
+                "$ref": "#/$defs/addOn"
+              },
+              "plans": {
+                "type": "array",
+                "description": "Names of the pricing plans that include the feature, all of them when it is on every plan. Empty when no plan includes it: the feature is not supported, planned or unknown, or only sold as an add-on. Plan names must exist in pricing.plans.",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": ["identifier", "status", "plans"],
+            "additionalProperties": false
+          }
+        },
+        "discoveryUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "OpenID Connect discovery document of the hosted offering, when it is a fixed public URL. Omitted when the URL depends on a tenant or a self-hosted domain."
+        },
+        "certified": {
+          "type": "object",
+          "description": "OpenID Foundation certification of the product as an OpenID Provider.",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "description": "Certified OP profiles, as listed by the OpenID Foundation (e.g. \"Basic, Implicit, Hybrid, Config\").",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "description": "Certified product version.",
+              "minLength": 1
+            },
+            "certificationUrl": {
+              "type": "string",
+              "format": "uri",
+              "description": "Certification page or published test results."
+            }
+          },
+          "required": ["profile", "certificationUrl"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["features"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["name", "abstract", "identifier", "icon", "website", "license", "features", "oidc"],
+  "additionalProperties": false,
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "description": "Translatable text keyed by BCP 47 language tag (e.g. \"en\", \"fr\", \"pt-BR\"). \"en\" is required and is the default language, used when a requested language is missing.",
+      "patternProperties": {
+        "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["en"],
+      "additionalProperties": false
+    },
+    "localizedUrl": {
+      "type": "object",
+      "description": "URL that differs by language, keyed by BCP 47 language tag (e.g. \"en\", \"fr\"). \"en\" is required and is the default language, used when a requested language is missing. Languages that share the page of another language are left out.",
+      "patternProperties": {
+        "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": ["en"],
+      "additionalProperties": false
+    },
+    "rates": {
+      "type": "array",
+      "description": "Graduated rates in ascending order of upTo. Each rate bills the units between the previous upTo and its own.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "upTo": {
+            "type": "integer",
+            "description": "Upper bound (inclusive) of units billed at this rate. Omitted for the last, open-ended rate.",
+            "minimum": 1
+          },
+          "amount": {
+            "type": "number",
+            "description": "Price in pricing.currency per period for each block of per units.",
+            "minimum": 0
+          },
+          "per": {
+            "type": "integer",
+            "description": "Block size the amount is charged for (1 for a unit price, 1000 for a price per thousand). Defaults to 1.",
+            "minimum": 1
+          }
+        },
+        "required": ["amount"],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "addOn": {
+      "type": "object",
+      "description": "Price of a paid add-on. On a plan that does not include the feature it is the price of unlocking it. On a plan that includes the feature it is the fee for units above the included ones (extra connections, applications...).",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the add-on when it bundles several features (e.g. \"Multi-factor authentication\"). Features that share the same name are one purchase and are billed once. Defaults to the feature identifier.",
+          "minLength": 1
+        },
+        "price": {
+          "$ref": "#/$defs/localizedText",
+          "description": "Human-readable price of the add-on (e.g. \"$48/month\")."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Machine-readable price of the add-on in pricing.currency. Omitted for custom or quote-only prices.",
+          "minimum": 0
+        },
+        "period": {
+          "type": "string",
+          "description": "Billing period the amount covers. Required when amount is greater than zero.",
+          "enum": ["month", "year", "one_time"]
+        },
+        "unit": {
+          "type": "string",
+          "description": "What the amount is charged for. Omitted for a flat fee per account. \"connection\" per enterprise connection, \"application\" per application, \"project\" per project or environment, \"organization\" per organization, \"mau\" or \"user\" per active or registered user, \"event\" per event.",
+          "enum": ["connection", "application", "project", "organization", "mau", "user", "event"]
+        },
+        "per": {
+          "type": "integer",
+          "description": "Block size of units the amount is charged for (e.g. 1000000 events). Defaults to 1.",
+          "minimum": 1
+        },
+        "rates": {
+          "$ref": "#/$defs/rates",
+          "description": "Volume pricing: graduated rates applied to the units above included, in ascending order of upTo. upTo counts all units, included ones too (with 1 included, a first rate upTo 15 bills units 2 to 15). When set it takes precedence over amount and per, and amount holds the first rate. When the last rate has an upTo, prices above it are not published (custom or quote-only)."
+        },
+        "plans": {
+          "type": "array",
+          "description": "Plans the add-on can be bought on. Omitted when it can be bought on every plan.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "included": {
+          "description": "Units of unit covered before the amount is charged. A number for every plan, or a map from plan name to number when plans include different amounts.",
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          ]
+        }
+      },
+      "required": ["price"],
+      "additionalProperties": false,
+      "if": {
+        "required": ["amount"],
+        "properties": {
+          "amount": {
+            "exclusiveMinimum": 0
+          }
+        }
+      },
+      "then": {
+        "required": ["period"]
+      }
+    }
+  }
+}

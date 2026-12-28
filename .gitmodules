@@ -1,3 +1,6 @@
 [submodule ".reportx-src"]
 	path = .reportx-src
 	url = https://github.com/cerberauth/reportx.git
+[submodule ".identity-provider-data-src"]
+	path = .identity-provider-data-src
+	url = https://github.com/cerberauth/identity-provider-data.git
